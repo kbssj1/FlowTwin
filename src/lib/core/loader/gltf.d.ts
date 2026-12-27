@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export type GlTfId = number;
 /**
  * Indices of those attributes that deviate from their initialization value.

@@ -1,4 +1,4 @@
-import OrbitCamera from "../camera/OrbitCamera";
+import { CameraManager, OrbitCamera } from "../camera";
 import GltfLoader from "../loader/gltfLoader";
 import Material from "../Material";
 import { Vec3 } from "../math/vec3";
@@ -28,5 +28,5 @@ export async function createBuildingScene() {
   camera.cameraDistance = 5.5;
   camera.pitch = Math.PI / 6;
 
-  return { scene, camera, roofFloor };
+  return { scene, cameraManager: new CameraManager(camera), roofFloor };
 }

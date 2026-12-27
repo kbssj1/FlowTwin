@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 import { createBuildingScene } from "../core/webgl/createBuildingScene";
 import WebGLRenderer from "../core/webgl/webGLRenderer";
 
@@ -18,10 +18,10 @@ function ReactMapWebglRender({ width, height }: PropsType) {
     let renderer: WebGLRenderer | undefined;
 
     async function run(canvas: HTMLCanvasElement) {
-      const { scene, camera } = await createBuildingScene();
+      const { scene, cameraManager } = await createBuildingScene();
       if (cancelled) return;
 
-      renderer = new WebGLRenderer(canvas, scene, camera);
+      renderer = new WebGLRenderer(canvas, scene, cameraManager);
       renderer.start();
     }
 
@@ -33,7 +33,17 @@ function ReactMapWebglRender({ width, height }: PropsType) {
     };
   }, []);
 
-  return <canvas id="c" ref={canvasRef} width={width} height={height} />;
+  return (
+    <canvas
+      id="c"
+      ref={canvasRef}
+      width={width}
+      height={height}
+      tabIndex={0}
+      aria-label="3D 건물 뷰어"
+      style={{ touchAction: "none" }}
+    />
+  );
 }
 
 export default ReactMapWebglRender;

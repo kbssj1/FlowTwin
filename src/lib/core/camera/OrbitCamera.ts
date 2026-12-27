@@ -20,23 +20,16 @@ class OrbitCamera extends BaseCamera {
   }
 
   public onRotate(deltaX: number, deltaY: number): void {
-    this.yaw -= deltaX / 100;
-    this.pitch += deltaY / 100;
+    this.rotate(deltaX, deltaY, 0.01);
+  }
+
+  public getEye(): Vec3 {
+    return Vec3.difference(this.target, this.getForward(this.cameraDistance));
   }
 
   public getViewMatrix(): Mat4 {
-    this.pitch = Math.max(-Math.PI / 2 + 0.1, Math.min(Math.PI / 2 - 0.1, this.pitch));
-
-    const target = this.target;
-    const radius = this.cameraDistance;
-    const eye = new Vec3([
-      target.x + radius * Math.cos(this.pitch) * Math.sin(this.yaw),
-      target.y + radius * Math.sin(this.pitch),
-      target.z + radius * Math.cos(this.pitch) * Math.cos(this.yaw),
-    ]);
-
-    this.localPosition = eye;
-    return Mat4.lookAt(eye, target, Vec3.up);
+    this.localPosition = this.getEye();
+    return Mat4.lookAt(this.localPosition, this.target, Vec3.up);
   }
 }
 

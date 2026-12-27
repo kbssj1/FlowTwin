@@ -1,6 +1,7 @@
 import BaseCamera from "./BaseCamera";
 import OrbitCamera from "./OrbitCamera";
+import FlyCamera from "./FlyCamera";
 
-export type CameraType = "orbit" | "fly";
+export { default as CameraManager, type CameraType } from "./CameraManager";
 
-export { BaseCamera, OrbitCamera };
+export { BaseCamera, OrbitCamera, FlyCamera };

@@ -19,7 +19,9 @@ class ShaderProgram {
     this.gl = gl;
     this.vertexShader = vertexShader;
     this.fragmentShader = fragmentShader;
-    this.program = this.createProgram();
+    const program = this.createProgram();
+    if (!program) throw new Error("Failed to create WebGL shader program");
+    this.program = program;
   }
 
   /**
@@ -28,13 +30,13 @@ class ShaderProgram {
    * @returns A handle to the WebGL program, or `null` if the program could not be created.
    */
   private createProgram(): WebGLProgram | null {
-    let program = this.gl.createProgram();
+    const vertex = this.vertexShader.getHandle();
+    const fragment = this.fragmentShader.getHandle();
+    if (!vertex || !fragment) return null;
+    const program = this.gl.createProgram();
     if (program === null) return null;
-    if (this.vertexShader.getHandle() && this.fragmentShader.getHandle())
-    {
-      this.gl.attachShader(program, this.vertexShader.getHandle());
-      this.gl.attachShader(program, this.fragmentShader.getHandle());
-    }
+    this.gl.attachShader(program, vertex);
+    this.gl.attachShader(program, fragment);
     this.gl.linkProgram(program);
 
     let success = this.gl.getProgramParameter(program, this.gl.LINK_STATUS);

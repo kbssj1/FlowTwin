@@ -199,7 +199,7 @@ class GltfLoader {
     const baseTextureIndex = material.pbrMetallicRoughness?.baseColorTexture?.index;
     const baseImageIndex = baseTextureIndex !== undefined ? textures?.[baseTextureIndex]?.source : 0;
 
-    if (images && images[baseImageIndex]) {
+    if (baseImageIndex !== undefined && images?.[baseImageIndex]) {
       baseColorImage = await this.loadImage(dir, images[baseImageIndex], imageLoader, gltfData);
     }
   

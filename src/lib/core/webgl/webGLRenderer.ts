@@ -7,7 +7,7 @@ import { degToRad } from "../math/angle";
 import { Vec3 } from "../math/vec3";
 import Object from "../object";
 import Scene from "../scene";
-import { BaseCamera } from "../camera/index";
+import type { CameraManager, CameraType } from "../camera";
 import Inputs from "../inputs";
 import DirectionalLighting from "../directionalLighting";
 import Environment from "../environment";
@@ -42,7 +42,7 @@ class WebGLRenderer {
   private canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
   private toDrawObjects:ToDrawObject[] = [];
-  private camera:BaseCamera;
+  private readonly cameraManager: CameraManager;
   private inputs:Inputs;
   private environment:Environment;
   private buffersAndAttributes:BuffersAndAttributes;
@@ -50,16 +50,15 @@ class WebGLRenderer {
   private animationFrameId: number | null = null;
   private disposed = false;
 
-  public constructor(canvas: HTMLCanvasElement, scene:Scene, camera: BaseCamera) {
+  public constructor(canvas: HTMLCanvasElement, scene:Scene, cameraManager: CameraManager) {
     this.gl = canvas.getContext("webgl2")!;
     let gl = this.gl;
     this.canvas = canvas;
     //
     this.toDrawObjects = [];
-    this.camera = camera;
-    this.inputs = new Inputs(this.canvas);
+    this.cameraManager = cameraManager;
+    this.inputs = new Inputs(this.canvas, () => this.cameraManager.activeCamera);
     this.buffersAndAttributes = new BuffersAndAttributes();
-    this.createInputs();
     let directionalLighting:DirectionalLighting = new DirectionalLighting(new Vec3([0,0,0]), new Vec3([0, 0, 0]));
     
     for (let i=0;i<scene.getObjectLength();++i) {
@@ -106,21 +105,8 @@ class WebGLRenderer {
     return webglProgram;
   }
 
-  private createInputs() {
-
-    const move = (position: Vec3) => {
-      this.camera.onMove(position);
-    };
-
-    const zoom = (delta: number) => {
-      this.camera.onZoom(delta);
-    };
-
-    const rotate = (dx:number, dy: number) => {
-      this.camera.onRotate(dx, dy);
-    } 
-
-    this.inputs.listen(zoom, move, rotate);
+  public switchCamera(type: CameraType): void {
+    this.cameraManager.switchCamera(type);
   }
 
   private setUniforms(object:ToDrawObject, modelMatrix:Mat4, mvp:Mat4) {
@@ -171,7 +157,8 @@ class WebGLRenderer {
     gl.enable(gl.DEPTH_TEST);
 
     // view Matrix
-    let viewMatrix = this.camera.getViewMatrix();
+    this.inputs.update(deltaSeconds);
+    const viewMatrix = this.cameraManager.activeCamera.getViewMatrix();
 
     // projectionMatrix
     let projectionMatrix:Mat4 = new Mat4().setIdentity();
@@ -219,6 +206,7 @@ class WebGLRenderer {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
     }
+    this.inputs.dispose();
     this.rainPass.dispose();
   }
 }   
